@@ -1,0 +1,8 @@
+sessions/*.json
+data/*.csv
+data/*.xlsx
+data/_partial_*.json
+logs/*.log
+__pycache__/
+*.pyc
+.DS_Store

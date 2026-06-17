@@ -1,0 +1,7 @@
+playwright>=1.52,<2
+tf-playwright-stealth>=1.1
+pyyaml>=6.0
+openpyxl>=3.1
+pandas>=2.2
+loguru>=0.7
+tenacity>=9.0
