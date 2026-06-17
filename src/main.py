@@ -13,7 +13,7 @@ from src.detail_scraper import scrape_details
 from src.parser import parse_records
 from src.searcher import search_jobs
 from src.storage import export_all
-from src.utils import BlockedError, ensure_dirs, load_config, setup_logging
+from src.utils import BlockedError, ensure_dirs, list_cities, load_config, resolve_city_code, setup_logging
 
 
 def sync_to_feishu(csv_path: str, enabled: bool = True) -> bool:
@@ -106,6 +106,26 @@ def main() -> None:
         help="配置文件路径（默认: config/config.yaml）",
     )
     parser.add_argument(
+        "--city",
+        default=None,
+        help=f"城市名称（如：北京、上海）。支持的城市：{list_cities()}",
+    )
+    parser.add_argument(
+        "--city-code",
+        default=None,
+        help="城市代码（如：101010100），与 --city 二选一，--city 优先",
+    )
+    parser.add_argument(
+        "--query", "-q",
+        default=None,
+        help="搜索关键词/岗位名称",
+    )
+    parser.add_argument(
+        "--salary",
+        default=None,
+        help="期望薪资范围（如：15K-25K），仅用于记录和日志",
+    )
+    parser.add_argument(
         "--max-pages",
         type=int,
         default=None,
@@ -142,7 +162,22 @@ def main() -> None:
     # 加载配置
     config = load_config(args.config)
 
-    # CLI 参数覆盖配置
+    # CLI 参数覆盖配置 — 搜索条件
+    if args.city:
+        city_code = resolve_city_code(args.city)
+        config.setdefault("search", {})["city_code"] = city_code
+        logger.info(f"城市: {args.city} → {city_code}")
+    elif args.city_code:
+        config.setdefault("search", {})["city_code"] = args.city_code
+
+    if args.query:
+        config.setdefault("search", {})["query"] = args.query
+        logger.info(f"岗位: {args.query}")
+
+    if args.salary:
+        logger.info(f"期望薪资: {args.salary}")
+
+    # CLI 参数覆盖配置 — 爬取控制
     if args.max_pages is not None:
         config.setdefault("scraping", {})["max_pages"] = args.max_pages
     if args.max_detail is not None:
